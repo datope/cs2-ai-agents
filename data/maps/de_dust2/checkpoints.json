@@ -1,0 +1,608 @@
+{
+  "map": "de_dust2",
+  "status": "draft — координаты и часть рёбер уточняются навмешем и !node",
+  "nodes": [
+    {
+      "id": "t_spawn",
+      "callout": "T Spawn",
+      "kind": "spawn",
+      "neighbors": [
+        {
+          "to": "t_ramp"
+        },
+        {
+          "to": "outside_long"
+        },
+        {
+          "to": "upper_tunnels"
+        },
+        {
+          "to": "top_mid"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "t_ramp",
+      "callout": "T Ramp",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "upper_tunnels"
+        },
+        {
+          "to": "outside_long"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "upper_tunnels",
+      "callout": "Upper Tunnels",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "lower_tunnels"
+        },
+        {
+          "to": "b_tunnel_exit"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "lower_tunnels",
+      "callout": "Lower Tunnels",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "b_tunnel_exit"
+        },
+        {
+          "to": "lower_mid"
+        }
+      ],
+      "watch": [
+        "lower_mid"
+      ]
+    },
+    {
+      "id": "b_tunnel_exit",
+      "callout": "B Tunnels Exit",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "b_site"
+        },
+        {
+          "to": "upper_tunnels"
+        },
+        {
+          "to": "b_hall"
+        }
+      ],
+      "watch": [
+        "b_site",
+        "b_doors",
+        "b_hall"
+      ]
+    },
+    {
+      "id": "outside_long",
+      "callout": "Outside Long",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "long_doors"
+        },
+        {
+          "to": "t_ramp"
+        },
+        {
+          "to": "catwalk"
+        },
+        {
+          "to": "top_mid"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "long_doors",
+      "callout": "Long Doors",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "long_corner"
+        }
+      ],
+      "watch": [
+        "long_corner",
+        "outside_long",
+        "pit"
+      ],
+      "hold": false
+    },
+    {
+      "id": "long_corner",
+      "callout": "Long Corner",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "pit"
+        }
+      ],
+      "watch": [
+        "long_doors",
+        "pit",
+        "a_long"
+      ]
+    },
+    {
+      "id": "pit",
+      "callout": "Pit",
+      "kind": "cover",
+      "neighbors": [
+        {
+          "to": "a_long"
+        },
+        {
+          "to": "a_site"
+        }
+      ],
+      "watch": [
+        "a_long",
+        "long_corner"
+      ]
+    },
+    {
+      "id": "a_long",
+      "callout": "Long A",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "a_site"
+        },
+        {
+          "to": "a_cross"
+        }
+      ],
+      "watch": [
+        "long_doors",
+        "a_cross",
+        "pit"
+      ]
+    },
+    {
+      "id": "a_cross",
+      "callout": "A Cross",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "a_site"
+        },
+        {
+          "to": "a_ramp"
+        }
+      ],
+      "watch": [
+        "a_ramp",
+        "a_site",
+        "catwalk"
+      ]
+    },
+    {
+      "id": "catwalk",
+      "callout": "Catwalk",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "a_short"
+        },
+        {
+          "to": "top_mid"
+        },
+        {
+          "to": "outside_long"
+        }
+      ],
+      "watch": [
+        "a_short",
+        "a_site",
+        "mid"
+      ]
+    },
+    {
+      "id": "a_short",
+      "callout": "Short",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "short"
+        },
+        {
+          "to": "catwalk"
+        }
+      ],
+      "via": [
+        "ct_ramp",
+        "a_ramp",
+        "a_default"
+      ],
+      "watch": [
+        "short",
+        "lower_tunnels"
+      ]
+    },
+    {
+      "id": "short",
+      "callout": "Short Stairs",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "ninja"
+        },
+        {
+          "to": "a_default"
+        }
+      ],
+      "via": [
+        "ct_ramp",
+        "a_ramp",
+        "a_default"
+      ],
+      "watch": [
+        "a_cross",
+        "a_ramp",
+        "a_default"
+      ]
+    },
+    {
+      "id": "top_mid",
+      "callout": "Top Mid",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "mid"
+        },
+        {
+          "to": "catwalk"
+        },
+        {
+          "to": "outside_long"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "xbox",
+      "callout": "Xbox",
+      "kind": "cover",
+      "neighbors": [
+        {
+          "to": "mid"
+        }
+      ],
+      "watch": [
+        "mid",
+        "mid_doors",
+        "catwalk"
+      ]
+    },
+    {
+      "id": "mid",
+      "callout": "Mid",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "mid_doors"
+        },
+        {
+          "to": "lower_mid"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "mid_doors",
+      "callout": "Mid Doors",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "b_doors"
+        },
+        {
+          "to": "ct_mid"
+        }
+      ],
+      "watch": [
+        "b_doors",
+        "ct_mid",
+        "lower_mid"
+      ],
+      "hold": false
+    },
+    {
+      "id": "lower_mid",
+      "callout": "Lower Mid",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "lower_tunnels"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "ct_mid",
+      "callout": "CT Mid",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "ct_spawn"
+        },
+        {
+          "to": "b_doors"
+        },
+        {
+          "to": "b_window"
+        }
+      ],
+      "watch": [
+        "mid_doors",
+        "b_doors",
+        "ct_spawn"
+      ]
+    },
+    {
+      "id": "ct_spawn",
+      "callout": "CT Spawn",
+      "kind": "spawn",
+      "neighbors": [
+        {
+          "to": "ct_ramp"
+        },
+        {
+          "to": "b_doors"
+        },
+        {
+          "to": "a_ramp"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "ct_ramp",
+      "callout": "CT Ramp",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "a_ramp"
+        }
+      ],
+      "hold": false
+    },
+    {
+      "id": "a_ramp",
+      "callout": "A Ramp",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "a_site"
+        },
+        {
+          "to": "a_cross"
+        },
+        {
+          "to": "ct_ramp"
+        }
+      ],
+      "watch": [
+        "a_site",
+        "a_cross"
+      ]
+    },
+    {
+      "id": "a_site",
+      "callout": "A Site",
+      "kind": "site",
+      "neighbors": [
+        {
+          "to": "a_default"
+        },
+        {
+          "to": "goose"
+        },
+        {
+          "to": "ninja"
+        }
+      ],
+      "watch": [
+        "a_default",
+        "a_cross",
+        "catwalk",
+        "a_ramp"
+      ]
+    },
+    {
+      "id": "a_default",
+      "callout": "A Default",
+      "kind": "plant",
+      "neighbors": [
+        {
+          "to": "a_site"
+        },
+        {
+          "to": "short"
+        }
+      ],
+      "watch": [
+        "a_site",
+        "a_cross",
+        "long_doors"
+      ],
+      "hold": false
+    },
+    {
+      "id": "goose",
+      "callout": "Goose",
+      "kind": "cover",
+      "neighbors": [
+        {
+          "to": "a_site"
+        }
+      ],
+      "watch": [
+        "a_site",
+        "a_long"
+      ]
+    },
+    {
+      "id": "ninja",
+      "callout": "Ninja",
+      "kind": "cover",
+      "neighbors": [
+        {
+          "to": "a_site"
+        },
+        {
+          "to": "short"
+        }
+      ],
+      "watch": [
+        "a_site",
+        "catwalk"
+      ]
+    },
+    {
+      "id": "b_site",
+      "callout": "B Site",
+      "kind": "site",
+      "neighbors": [
+        {
+          "to": "b_plat"
+        },
+        {
+          "to": "b_car"
+        },
+        {
+          "to": "b_window"
+        },
+        {
+          "to": "b_doors"
+        },
+        {
+          "to": "b_hall"
+        }
+      ],
+      "watch": [
+        "b_doors",
+        "b_window",
+        "b_hall",
+        "b_tunnel_exit"
+      ]
+    },
+    {
+      "id": "b_plat",
+      "callout": "B Plat",
+      "kind": "cover",
+      "neighbors": [
+        {
+          "to": "b_site"
+        },
+        {
+          "to": "b_hall"
+        }
+      ],
+      "watch": [
+        "b_site",
+        "b_tunnel_exit"
+      ]
+    },
+    {
+      "id": "b_car",
+      "callout": "B Car",
+      "kind": "cover",
+      "neighbors": [
+        {
+          "to": "b_site"
+        },
+        {
+          "to": "b_hall"
+        }
+      ],
+      "watch": [
+        "b_site",
+        "b_hall",
+        "b_doors"
+      ]
+    },
+    {
+      "id": "b_window",
+      "callout": "B Window",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "b_site"
+        },
+        {
+          "to": "ct_mid"
+        }
+      ],
+      "watch": [
+        "b_site",
+        "ct_mid"
+      ]
+    },
+    {
+      "id": "b_doors",
+      "callout": "B Doors",
+      "kind": "chokepoint",
+      "neighbors": [
+        {
+          "to": "b_site"
+        },
+        {
+          "to": "b_hall"
+        },
+        {
+          "to": "ct_mid"
+        }
+      ],
+      "watch": [
+        "b_site",
+        "mid_doors",
+        "b_hall"
+      ],
+      "hold": false
+    },
+    {
+      "id": "b_hall",
+      "callout": "B Hall",
+      "kind": "route",
+      "neighbors": [
+        {
+          "to": "b_site"
+        },
+        {
+          "to": "b_plat"
+        },
+        {
+          "to": "b_car"
+        },
+        {
+          "to": "b_tunnel_exit"
+        },
+        {
+          "to": "b_doors"
+        }
+      ],
+      "watch": [
+        "b_site",
+        "lower_mid",
+        "b_car"
+      ],
+      "hold": false
+    }
+  ]
+}

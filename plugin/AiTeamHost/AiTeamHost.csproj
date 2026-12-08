@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CounterStrikeSharp.API и BotControllerApi собраны под net10.0, а на машине стоит только SDK 8.
+    Чтобы не качать SDK 10, компилируем против *рантайма* net10 (implementation-сборки годятся как references).
+    Если поставишь .NET 10 SDK — можно заменить на обычный <TargetFramework>net10.0</TargetFramework>.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>AiTeamHost</AssemblyName>
+    <RootNamespace>AiTeamHost</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12.0</LangVersion>
+    <NoWarn>$(NoWarn);CA1416;CS8618</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\</OutputPath>
+    <Net10Dir>C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.5\</Net10Dir>
+    <CsGameDir>C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\</CsGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- вторая сборка (команда CT) кладёт obj/bin рядом — не подмешивать её в основную -->
+    <Compile Remove="obj_ct\**;bin_ct\**" />
+    <EmbeddedResource Remove="obj_ct\**;bin_ct\**" />
+    <None Remove="obj_ct\**;bin_ct\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <NetRef Include="$(Net10Dir)System*.dll;$(Net10Dir)Microsoft.*.dll;$(Net10Dir)netstandard.dll;$(Net10Dir)mscorlib.dll"
+            Exclude="$(Net10Dir)*.Native.dll;$(Net10Dir)Microsoft.DiaSymReader.Native*.dll" />
+    <Reference Include="@(NetRef)" Private="false" />
+    <CssExt Include="$(CsGameDir)addons\counterstrikesharp\api\Microsoft.Extensions.*.dll" />
+    <Reference Include="@(CssExt)" Private="false" />
+    <Reference Include="CounterStrikeSharp.API">
+      <HintPath>$(CsGameDir)addons\counterstrikesharp\api\CounterStrikeSharp.API.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BotControllerApi">
+      <HintPath>$(CsGameDir)addons\counterstrikesharp\shared\BotControllerApi\BotControllerApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

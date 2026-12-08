@@ -1,0 +1,89 @@
+{
+ "tick": 77000,
+ "round": 8,
+ "phase": "freeze",
+ "time": 0.0,
+ "side": "T",
+ "score": {
+  "t": 3,
+  "ct": 4
+ },
+ "bomb": {
+  "state": "carried",
+  "carrier": "b1",
+  "site": null,
+  "timer": null
+ },
+ "team": {
+  "money": 15200,
+  "alive": 4,
+  "players": [
+   {
+    "id": "b1",
+    "role": "entry",
+    "hp": 100,
+    "armor": 100,
+    "helmet": true,
+    "weapon": "ak47",
+    "ammo": 30,
+    "money": 3400,
+    "node": "t_spawn",
+    "status": "idle"
+   },
+   {
+    "id": "b2",
+    "role": "awper",
+    "hp": 100,
+    "armor": 100,
+    "helmet": true,
+    "weapon": "awp",
+    "ammo": 10,
+    "money": 3800,
+    "node": "t_spawn",
+    "status": "idle"
+   },
+   {
+    "id": "b3",
+    "role": "support",
+    "hp": 0,
+    "armor": 100,
+    "helmet": true,
+    "weapon": "ak47",
+    "ammo": 30,
+    "money": 2600,
+    "node": "t_spawn",
+    "status": "idle",
+    "alive": false
+   },
+   {
+    "id": "b4",
+    "role": "rifler",
+    "hp": 100,
+    "armor": 100,
+    "helmet": true,
+    "weapon": "ak47",
+    "ammo": 30,
+    "money": 2500,
+    "node": "t_spawn",
+    "status": "idle"
+   },
+   {
+    "id": "b5",
+    "role": "lurker",
+    "hp": 100,
+    "armor": 100,
+    "helmet": true,
+    "weapon": "ak47",
+    "ammo": 30,
+    "money": 2900,
+    "node": "t_spawn",
+    "status": "idle"
+   }
+  ]
+ },
+ "knowledge": {
+  "contacts": [],
+  "control": {}
+ },
+ "events": []
+}

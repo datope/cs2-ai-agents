@@ -1,0 +1,184 @@
+﻿diff --git a/src/bridge/exports.cpp b/src/bridge/exports.cpp
+index c0b6419..c0ffd71 100644
+--- a/src/bridge/exports.cpp
++++ b/src/bridge/exports.cpp
+@@ -58,6 +58,18 @@ extern "C" BC_EXPORT int BotController_UpdateUsercmdMovement(int slot, int64_t m
+     return cs2bc::input_injector::UpdateUsercmdMovement(slot, movementId, forwardMove, leftMove) ? 0 : -1;
+ }
+ 
++// AI-TEAM PATCH: forces view angles (degrees); returns 0 on success.
++extern "C" BC_EXPORT int BotController_SetViewAngles(int slot, float pitch, float yaw)
++{
++    return cs2bc::input_injector::SetViewAngles(slot, pitch, yaw) ? 0 : -1;
++}
++
++// AI-TEAM PATCH: stops forcing view angles.
++extern "C" BC_EXPORT void BotController_ClearViewAngles(int slot)
++{
++    cs2bc::input_injector::ClearViewAngles(slot);
++}
++
+ // Cancels a movement token.
+ extern "C" BC_EXPORT int BotController_CancelUsercmdMovement(int slot, int64_t movementId)
+ {
+diff --git a/src/features/controller/BotController.cpp b/src/features/controller/BotController.cpp
+index 7a09a93..60a44e1 100644
+--- a/src/features/controller/BotController.cpp
++++ b/src/features/controller/BotController.cpp
+@@ -182,6 +182,9 @@ void* UpdateLookAnglesAddress() { return g_addrUpdateLookAngles; }
+ // Checks the eye-angle hook.
+ bool ReplayViewReady() { return g_hookSetEyeAngles.Active(); }
+ 
++// AI-TEAM PATCH: live (non-replay) eye-angle write used by forced view angles.
++bool SetLiveEyeAngles(void* pawn, float pitch, float yaw) { return ApplyReplayEyeAnglesInternal(pawn, pitch, yaw); }
++
+ // Stops the affected replay on view failure.
+ bool ApplyReplayEyeAngles(int slot, void* pawn, float pitch, float yaw)
+ {
+diff --git a/src/features/controller/BotController.h b/src/features/controller/BotController.h
+index 4fa3a7a..1870ff4 100644
+--- a/src/features/controller/BotController.h
++++ b/src/features/controller/BotController.h
+@@ -26,5 +26,8 @@ bool ReplayViewReady();
+ 
+ // Publishes eye angles; stops replay on failure.
+ bool ApplyReplayEyeAngles(int slot, void* pawn, float pitch, float yaw);
++
++// AI-TEAM PATCH: sets a live pawn's eye angles (forced view); false if the SetEyeAngles hook is unavailable.
++bool SetLiveEyeAngles(void* pawn, float pitch, float yaw);
+ } // namespace bot_controller_hooks
+ } // namespace cs2bc
+diff --git a/src/features/recorder/InputInjector.cpp b/src/features/recorder/InputInjector.cpp
+index 4a450fe..819a9cd 100644
+--- a/src/features/recorder/InputInjector.cpp
++++ b/src/features/recorder/InputInjector.cpp
+@@ -12,6 +12,7 @@
+ #include "InputInjector.h"
+ #include "CommandHistory.h"
+ #include "PawnBinding.h"
++#include "BotController.h"
+ #include "ccsbot_slot.h"
+ #include <cs2_sdk/memory_module.h>
+ #include "MotionRecorder.h"
+@@ -121,6 +122,15 @@ std::array<std::vector<UsercmdInjection>, kMaxSlots> g_usercmdInjections{};
+ std::array<std::vector<UsercmdSuppression>, kMaxSlots> g_usercmdSuppressions{};
+ std::array<std::vector<UsercmdMovement>, kMaxSlots> g_usercmdMovements{};
+ std::array<uint64_t, kMaxSlots> g_controlledButtons{};
++
++// AI-TEAM PATCH: forced view angles per slot.
++struct ForcedView
++{
++    bool active = false;
++    float pitch = 0.0F;
++    float yaw = 0.0F;
++};
++std::array<ForcedView, kMaxSlots> g_forcedViews{};
+ std::mutex g_usercmdInjectionMutex;
+ std::atomic<uint64_t> g_usercmdWorkSlots{ 0 };
+ std::atomic<int64_t> g_nextUsercmdInjectionId{ 1 };
+@@ -137,7 +147,7 @@ void RefreshUsercmdWorkSlot(int slot)
+ {
+     const uint64_t bit = uint64_t{ 1 } << slot;
+     if (!g_usercmdInjections[slot].empty() || !g_usercmdSuppressions[slot].empty() || !g_usercmdMovements[slot].empty() ||
+-        g_controlledButtons[slot] != 0)
++        g_controlledButtons[slot] != 0 || g_forcedViews[slot].active)
+         g_usercmdWorkSlots.fetch_or(bit, std::memory_order_release);
+     else
+         g_usercmdWorkSlots.fetch_and(~bit, std::memory_order_release);
+@@ -289,6 +299,27 @@ bool CancelUsercmdSuppression(int slot, int64_t suppressionId)
+     return false;
+ }
+ 
++// AI-TEAM PATCH: forces view angles on every command of this slot.
++bool SetViewAngles(int slot, float pitch, float yaw)
++{
++    if (!ValidSlotIndex(slot) || !std::isfinite(pitch) || !std::isfinite(yaw) || !g_usercmdActive || motion_recorder::IsReplaying(slot))
++        return false;
++    if (!pawn_binding::BindCurrentPawn(slot)) return false;
++    std::scoped_lock lock(g_usercmdInjectionMutex);
++    g_forcedViews[slot] = { true, std::clamp(pitch, -89.0F, 89.0F), NormalizeDeg(yaw) };
++    RefreshUsercmdWorkSlot(slot);
++    return true;
++}
++
++// AI-TEAM PATCH: releases forced view angles.
++void ClearViewAngles(int slot)
++{
++    if (!ValidSlotIndex(slot)) return;
++    std::scoped_lock lock(g_usercmdInjectionMutex);
++    g_forcedViews[slot] = {};
++    RefreshUsercmdWorkSlot(slot);
++}
++
+ // Clears all pending input controls.
+ void ClearUsercmdInjections(int slot)
+ {
+@@ -299,6 +330,7 @@ void ClearUsercmdInjections(int slot)
+     g_usercmdSuppressions[slot].clear();
+     g_usercmdMovements[slot].clear();
+     g_controlledButtons[slot] = 0;
++    g_forcedViews[slot] = {};
+     RefreshUsercmdWorkSlot(slot);
+ }
+ 
+@@ -413,6 +445,27 @@ void ApplyUsercmdControls(int slot, PlayerCommand& pc, CBaseUserCmdPB& base, uin
+     }
+ }
+ 
++// AI-TEAM PATCH: writes forced view angles into the command and the live pawn.
++void ApplyForcedView(int slot, void* services, CBaseUserCmdPB& base)
++{
++    ForcedView fv;
++    {
++        std::scoped_lock lock(g_usercmdInjectionMutex);
++        fv = g_forcedViews[slot];
++    }
++    if (!fv.active) return;
++    CMsgQAngle* view = base.mutable_viewangles();
++    view->set_x(fv.pitch);
++    view->set_y(fv.yaw);
++    view->set_z(0.0F);
++    for (auto& step : *base.mutable_subtick_moves())
++    {
++        step.clear_pitch_delta();
++        step.clear_yaw_delta();
++    }
++    if (void* pawn = ResolveReplayPawn(slot, services)) bot_controller_hooks::SetLiveEyeAngles(pawn, fv.pitch, fv.yaw);
++}
++
+ // Applies the recorded drop command.
+ void ApplyReplayDrop(int slot, void* services)
+ {
+@@ -684,6 +737,7 @@ KHook::Return<void> PlayerRunCommandPre(void* services, void* cmd) noexcept
+                     return { KHook::Action::Ignore };
+                 }
+                 ApplyUsercmdControls(slot, *pc, *base, previousHeld);
++                ApplyForcedView(slot, services, *base);
+             }
+             if (recording) CaptureUserCommand(slot, services, *pc, *base);
+         }
+@@ -879,6 +933,7 @@ void Remove()
+             suppressions.clear();
+         for (auto& movements : g_usercmdMovements)
+             movements.clear();
++        g_forcedViews.fill({});
+         g_controlledButtons.fill(0);
+         g_usercmdWorkSlots.store(0, std::memory_order_release);
+     }
+diff --git a/src/features/recorder/InputInjector.h b/src/features/recorder/InputInjector.h
+index 8c431d9..b0f7bd1 100644
+--- a/src/features/recorder/InputInjector.h
++++ b/src/features/recorder/InputInjector.h
+@@ -48,6 +48,12 @@ bool UpdateUsercmdMovement(int slot, int64_t movementId, float forwardMove, floa
+ // Cancels a movement token.
+ bool CancelUsercmdMovement(int slot, int64_t movementId);
+ 
++// AI-TEAM PATCH: forces the bot's view angles (degrees) on every command until cleared.
++bool SetViewAngles(int slot, float pitch, float yaw);
++
++// AI-TEAM PATCH: stops forcing view angles.
++void ClearViewAngles(int slot);
++
+ // Suppresses buttons for a fixed duration.
+ bool SuppressUsercmd(int slot, uint64_t buttonMask, int durationMs);
+ 

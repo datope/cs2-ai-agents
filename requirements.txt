@@ -1,0 +1,12 @@
+awpy>=3.1
+fastapi
+uvicorn[standard]
+pydantic>=2
+httpx
+websockets
+python-dotenv
+openai
+orjson
+cursor-sdk
+numpy
+piper-tts
